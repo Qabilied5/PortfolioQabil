@@ -1,45 +1,46 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import AnimationProvider from "@/components/providers/AnimationProvider";
+import { Inter } from "next/font/google";
+import { profile } from "@/data/profile";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
-// TODO: replace placeholders with real details.
+// TODO: replace with the real domain once deployed.
 const SITE_URL = "https://example.com";
-const SITE_NAME = "Qabil";
+const TITLE = `${profile.name} | Portfolio`;
+const DESCRIPTION = `Portofolio ${profile.name}, ${profile.role}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} | Portfolio`, template: `%s | ${SITE_NAME}` },
-  description: "Personal portfolio of [Your Name], [Your Role].",
-  applicationName: `${SITE_NAME} Portfolio`,
-  authors: [{ name: SITE_NAME }],
+  title: { default: TITLE, template: `%s | ${profile.name}` },
+  description: DESCRIPTION,
+  applicationName: TITLE,
+  authors: [{ name: profile.name }],
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: `${SITE_NAME} Portfolio`,
-    title: `${SITE_NAME} | Portfolio`,
-    description: "Personal portfolio of [Your Name], [Your Role].",
+    siteName: TITLE,
+    title: TITLE,
+    description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
-  colorScheme: "dark",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBFBFD" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <AnimationProvider>
-          <SmoothScrollProvider>{children}</SmoothScrollProvider>
-        </AnimationProvider>
+    <html lang="id" className={inter.variable}>
+      <body>
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
   );

@@ -11,6 +11,7 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({ autoRaf: false });
+    window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -19,6 +20,7 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
 
     return () => {
       gsap.ticker.remove(tick);
+      delete window.__lenis;
       lenis.destroy();
     };
   }, []);

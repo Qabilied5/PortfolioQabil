@@ -2,12 +2,14 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-4xl font-semibold">404</h1>
-      <p className="text-muted">This page could not be found.</p>
-      <Link href="/" className="text-accent underline underline-offset-4">
-        Back home
-      </Link>
+    <main className="sec c" style={{ minHeight: "100svh", display: "grid", placeContent: "center" }}>
+      <p className="kick">404</p>
+      <h2>Halaman tidak ditemukan.</h2>
+      <p>
+        <Link className="btn" href="/">
+          Kembali ke beranda
+        </Link>
+      </p>
     </main>
   );
 }
