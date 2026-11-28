@@ -43,3 +43,6 @@ next-env.d.ts
 #Portfolio Setup
 setup-portfolio.ps1
 setup-portfolio.sh
+
+apply-notion-portfolio.ps1
+ZIPPING CONTENT & DESIGN.ps1

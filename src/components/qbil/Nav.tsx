@@ -7,19 +7,21 @@ const items = [
   { id: "proyek", label: "Proyek" },
   { id: "proses", label: "Proses" },
   { id: "keahlian", label: "Keahlian" },
-  { id: "testimoni", label: "Testimoni" },
+  { id: "sertifikat", label: "Sertifikat" },
 ];
 
 // Page sections in order, mapped to the nav item each one highlights.
 const watch: [string, string][] = [
   ["tentang", "tentang"],
   ["proyek", "proyek"],
+  ["arsip", "proyek"],
   ["proses", "proses"],
   ["keahlian", "keahlian"],
   ["layanan", "keahlian"],
   ["jalan", "keahlian"],
-  ["testimoni", "testimoni"],
-  ["faq", "testimoni"],
+  ["sertifikat", "sertifikat"],
+  ["cv", "sertifikat"],
+  ["faq", "sertifikat"],
   ["kontak", "kontak"],
 ];
 

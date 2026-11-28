@@ -76,7 +76,7 @@ export default function Effects() {
       const sc = 0.94 + p * 0.06;
       box.style.transform = `scale(${sc})`;
       box.classList.toggle("on", p > 0.04);
-      lab.textContent = `Heading 1 Â· ${Math.round(box.offsetWidth * sc)} Ã— ${Math.round(box.offsetHeight * sc)}`;
+      lab.textContent = `Heading 1 \u00b7 ${Math.round(box.offsetWidth * sc)} \u00d7 ${Math.round(box.offsetHeight * sc)}`;
       hint.style.opacity = String(Math.max(0, 1 - p * 6));
       st.style.setProperty("--s", String(1 + p * 0.35));
       const max = root.scrollHeight - window.innerHeight;
@@ -134,6 +134,30 @@ export default function Effects() {
       sv(e, { x: i ? "90px" : "-90px", sk: i ? "-6deg" : "6deg" }),
     );
     fx(".faq.rv", "wipe", (e) => sv(e, { cf: "0 0 100% 0" }));
+    /* notion-v3: reveal variants for the new sections */
+    fx(".cert-row", "stamp", (e, i) => sv(e, { r: `${i % 2 ? 4 : -4}deg` }));
+    fx(".pj", "draw");
+    fx(".cv-frame", "iris");
+    fx(".cv-badge", "pop", (e, i) => sv(e, { r: `${i ? 12 : -12}deg` }));
+
+    /* notion-v3: IntersectionObserver never fires for targets that are fully clipped by
+       clip-path (wipe / iris start state), so those are revealed from scroll position. */
+    const clipped = $(".rv").filter((el) => el.dataset.fx === "wipe" || el.dataset.fx === "iris");
+    clipped.forEach((el) => io.unobserve(el));
+    const sweep = () => {
+      const vh = window.innerHeight;
+      for (let i = clipped.length - 1; i >= 0; i--) {
+        const el = clipped[i];
+        const r = el.getBoundingClientRect();
+        if (r.top > vh * 0.9 || r.bottom < 0) continue;
+        clipped.splice(i, 1);
+        el.classList.add("on");
+        setTimeout(() => el.classList.add("rdy"), 2200 + (parseInt(el.style.getPropertyValue("--d")) || 0));
+      }
+    };
+    window.addEventListener("scroll", sweep, { passive: true });
+    window.addEventListener("resize", sweep);
+    sweep();
     fx(".btn.rv,.links.rv", "pop", (e) => sv(e, { r: "-6deg" }));
 
     const chipBox = document.querySelector<HTMLElement>(".chips");
