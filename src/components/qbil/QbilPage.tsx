@@ -61,7 +61,7 @@ export default function QbilPage() {
               </div>
             </div>
             <p className="hint" id="hint">
-              Gulir untuk menyeleksi teks
+              Scroll to navigate
             </p>
           </div>
         </section>
@@ -128,7 +128,7 @@ export default function QbilPage() {
 
         <section className="sec" id="proyek">
           <p className="kick rv">Karya</p>
-          <h2 className="rv">Proyek pilihan.</h2>
+          <h2 className="rv">Top Project.</h2>
           <p className="lead rv">Empat proyek pilihan dari portofolio saya.</p>
           <div className="bento">
             {featured.map((f, i) => (
@@ -285,14 +285,14 @@ export default function QbilPage() {
                 </div>
                 <div className="cv-badge b rv">
                   <span>
-                    <b>SMK 67 Jakarta</b>
-                    Jurusan Animasi &middot; 2020 - 2023
+                    <b>3,5 Tahun</b>
+                    Lulus dengan &middot; GPA 3.7
                   </span>
                 </div>
               </div>
               <div className="cv-info">
                 <p className="kick rv">Resume</p>
-                <h2 className="rv">Unduh CV saya.</h2>
+                <h2 className="rv">Kenali Saya.</h2>
                 <p className="lead rv">
                   CV lengkap berisi pengalaman, pendidikan, keahlian, dan sertifikasi.
                 </p>
@@ -304,7 +304,8 @@ export default function QbilPage() {
                     Lihat LinkedIn
                   </a>
                 </div>
-                <p className="cv-file rv">{profile.cvFile}</p>
+                {/* <p className="cv-file rv">{profile.cvFile}</p> */}
+                <p className="cv-file rv">Qabil Putra Sandi</p>
               </div>
             </div>
           </div>
@@ -327,14 +328,14 @@ export default function QbilPage() {
 
         <section className="sec c" id="kontak">
           <p className="cta rv">
-            Ayo bikin <span className="grad">sesuatu</span> bareng.
+            Have a <span className="grad">project</span> in mind?.
           </p>
           <a
             className="btn rv"
             style={{ marginTop: "2.2rem", fontSize: "1.1rem", padding: "15px 32px" }}
             href={`mailto:${profile.email}`}
           >
-            Kirim email
+            Let me know
           </a>
           <div className="links rv">
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">

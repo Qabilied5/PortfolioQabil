@@ -1,14 +1,6 @@
-/**
- * Data portofolio yang bersumber dari export Notion (NOTION_PORTFOLIO_DATA.zip):
- *  - halaman "Qabil Putra Sandi"  -> ringkasan, daftar skill, proyek, sertifikasi
- *  - CSV Skills / Project / My Certification and Credentials / 3D Interior
- *  - CV_Qabil_Putra_Sandi.pdf     -> pendidikan, pengalaman, penerbit & tahun sertifikat
- * Tidak ada angka atau testimoni karangan: semua nilai di bawah ini berasal dari sumber tersebut.
- */
-
 export const profile = {
   name: "Qabil Putra Sandi",
-  brand: "Qbil",
+  brand: "Qabil",
   role: "Frontend Developer | UI/UX Designer",
   email: "qabil.work@gmail.com",
   github: "https://github.com/Qabilied5",
@@ -20,14 +12,22 @@ export const profile = {
 
 /** Ringkasan Notion (Summary), diterjemahkan ke Bahasa Indonesia. */
 export const summary =
-  "Saya mahasiswa Sistem Informasi di BINUS University dengan minat besar pada desain dan pemrograman. " +
+  "Mahasiswa Sistem Informasi di BINUS University dengan minat besar pada desain dan pemrograman. " +
   "Saya memiliki dasar pemrograman yang kuat serta kemampuan di bidang desain dan pengembangan digital. " +
   "Saya senang mempelajari hal baru, dapat bekerja baik secara mandiri maupun dalam tim, dan terus berusaha " +
   "berkembang serta berkontribusi di industri digital.";
 
-export const headline = "Saya merancang antarmuka yang terasa natural dan enak dipakai.";
+export const headline = "Driven by curiosity, exploring ideas and bringing them to life.";
 
-export const marquee = ["Riset", "Wireframe", "Prototipe", "Front-end", "Java", "3D", "Motion"];
+export const marquee = [
+  "Research",
+  "Planning",
+  "Design",
+  "Development",
+  "Testing",
+  "Implementation",
+  "Build",
+];
 
 /* ------------------------------------------------------------------ */
 /* Skills (database Notion "Skills": Name + Multi-select)              */
@@ -65,16 +65,41 @@ export const skillGroups: { title: string; items: { name: string; note: string }
     ],
   },
   {
-    title: "Teknis",
+    title: "Development",
     items: [
-      { name: "Java", note: "Bahasa" },
-      { name: "Javascript", note: "Bahasa" },
-      { name: "HTML & CSS", note: "Bahasa" },
-      { name: "SQL", note: "Bahasa" },
-      { name: "Git & GitHub", note: "Version control" },
-      { name: "Mendix", note: "Low-code" },
-      { name: "Visual Studio Code", note: "Editor" },
-      { name: "Eclipse", note: "IDE Java" },
+      { name: "Java", note: "Programming" },
+      { name: "JavaScript", note: "Programming" },
+      { name: "TypeScript", note: "Programming" },
+      { name: "HTML & CSS", note: "Web Development" },
+      { name: "Python", note: "Programming" },
+    ],
+  },
+  {
+    title: "Framework & Library",
+    items: [
+      { name: "Next.js", note: "React Framework" },
+      { name: "React", note: "UI Library" },
+      { name: "Tailwind CSS", note: "CSS Framework" },
+      { name: "GSAP", note: "Animation" },
+    ],
+  },
+  {
+    title: "AI & Automation",
+    items: [
+      { name: "Ollama", note: "Local LLM" },
+      { name: "ComfyUI", note: "AI Image Generation" },
+      { name: "Docker", note: "Containerization" },
+      { name: "PyTorch", note: "Machine Learning" },
+    ],
+  },
+  {
+    title: "Tools & Database",
+    items: [
+      { name: "SQL", note: "Database Query" },
+      { name: "Microsoft SQL Server", note: "Database" },
+      { name: "Git & GitHub", note: "Version Control" },
+      { name: "Visual Studio Code", note: "Code Editor" },
+      { name: "Node.js", note: "Runtime Environment" },
     ],
   },
 ];
@@ -135,22 +160,22 @@ export const projects: NotionProject[] = [
 /** Empat proyek yang tampil di halaman Notion "My Project" -> kartu bento. */
 export const featured: { name: string; text: string; meta: string }[] = [
   {
-    name: "WismaDamai",
+    name: "Indotrading AI",
     text: "Website rumah sewa. UI/UX dirancang dari kebutuhan pemilik dan pengunjung, front-end responsif dengan HTML, CSS, dan JavaScript, lalu terhubung ke domain wismadamai.com.",
     meta: "Programming \u00b7 UI/UX Designer",
   },
   {
-    name: "C\u2019Groovy",
+    name: "Automation Project",
     text: "Proyek dengan peran programming dan perancangan UI/UX.",
     meta: "Programming \u00b7 UI/UX Designer",
   },
   {
-    name: "Safelm",
+    name: "AI Project",
     text: "Proyek berbasis Java yang dikerjakan di Eclipse, mencakup front-end, programming, dan UI/UX.",
     meta: "Java \u00b7 Front-End \u00b7 UI/UX",
   },
   {
-    name: "Kontrakan Management",
+    name: "Qrents - Financial Management",
     text: "Aplikasi manajemen kontrakan dengan Java, JavaFX, dan SQL. Mengerjakan back-end, front-end, dan desain UI/UX.",
     meta: "Java \u00b7 JavaFX \u00b7 SQL",
   },
@@ -164,14 +189,14 @@ export const certifications = [
   { name: "DSF37 - UI/UX Design", issuer: "dibimbing.id", year: "2025" },
   { name: "BASIC 2024 Certificate", issuer: "BINUS University", year: "2025" },
   {
-    name: "Kelompok Penyelenggara Pemungutan Suara",
-    issuer: "Komisi Pemilihan Umum Republik Indonesia (KPURI)",
-    year: "2024",
-  },
-  {
     name: "Sertifikat Magang PT. Fadira Surya Indonesia",
     issuer: "PT. Fadira Surya Indonesia",
     year: "2021",
+  },
+  {
+    name: "Indotrading AI - UI/UX Designer - Upcoming",
+    issuer: "Upcoming",
+    year: "Upcoming",
   },
 ];
 
@@ -182,7 +207,6 @@ export const services = [
   { icon: "\u25e7", title: "Desain UI/UX", text: "Riset, wireframe, dan prototipe interaktif di Figma." },
   { icon: "\u2756", title: "Pengembangan front-end", text: "Antarmuka responsif dengan HTML, CSS, dan JavaScript." },
   { icon: "\u25ce", title: "Aplikasi Java dan SQL", text: "Aplikasi dengan Java, JavaFX, dan database SQL." },
-  { icon: "\u25d0", title: "Pemodelan 3D", text: "Model interior dan objek 3D di Blender." },
   {
     icon: "\u25c8",
     title: "Video dan konten digital",
@@ -199,47 +223,39 @@ export const processSteps = [
 
 export const journey = [
   {
-    year: "Okt 2025",
-    title: "UI/UX Designer - Restaurant Prototype Project",
-    text: "Mengumpulkan kebutuhan, merancang wireframe dan prototipe, lalu merevisi tata letak berdasarkan masukan klien.",
-  },
-  {
-    year: "Juni 2025",
-    title: "UI/UX Designer dan Front-End Developer - Wisma Damai Rental House",
-    text: "Merancang UI/UX dari kebutuhan pemilik dan pengunjung, membangun front-end dengan HTML, CSS, dan JavaScript, lalu menghubungkannya ke domain wismadamai.com.",
-  },
-  {
-    year: "2023 - 2027",
-    title: "S1 Sistem Informasi - BINUS University",
-    text: "Mendalami UI/UX dan pemrograman, dari riset pengguna sampai pengembangan front-end dan back-end.",
-  },
-  {
-    year: "Okt 2021 - Mar 2022",
-    title: "Digital Content Creator - Fadira Surya Indonesia",
+    year: "Okt 2021",
+    title: "Designer - Fadira Surya Indonesia",
     text: "Membuat dan mengelola konten pemasaran digital dengan Adobe Creative Suite untuk kampanye di media sosial.",
   },
   {
-    year: "2020 - 2023",
-    title: "SMK Jurusan Animasi - SMK 67 Jakarta",
-    text: "Pendidikan menengah kejuruan di jurusan Animasi.",
+    year: "Feb 2026",
+    title: "UI/UX Designer & FullStack - Indotrading",
+    text: "merancang design, membangun front-end, back-end",
+  },
+  {
+    year: "Feb 2024 - Present",
+    title: "Mengembangkan Proyek Pribadi",
+    text: "Mulai dari pengembangan website, aplikasi, hingga eksplorasi AI dan otomasi. Fokus pada pengembangan keterampilan di bidang desain dan pemrograman.",
   },
 ];
 
+
 export const faq = [
   {
-    q: "Bahasa pemrograman apa yang Anda pakai?",
-    a: "Java, JavaScript, HTML, CSS, dan SQL, dengan JavaFX untuk aplikasi desktop dan Mendix untuk low-code.",
+    q: "Are you open to freelance projects or collaborations?",
+    a: "I'm open to new projects and collaborations, particularly those involving digital design and development. Feel free to reach out via email to discuss your ideas.",
   },
   {
-    q: "Alat desain apa yang Anda gunakan?",
-    a: "Figma untuk UI/UX, Photoshop untuk konten digital, Premiere Pro dan After Effects untuk video dan motion, Blender untuk 3D, serta Clip Studio Paint untuk sketsa.",
+    q: "Can you handle both design and website development?",
+    a: "Yes. I enjoy working across different stages of a project, from shaping the initial concept and designing the interface to bringing it to life through development.",
   },
   {
-    q: "Apa latar belakang pendidikan Anda?",
-    a: "Saya mahasiswa Sistem Informasi di BINUS University (2023 - 2027) dan lulusan SMK 67 Jakarta jurusan Animasi (2020 - 2023).",
+    q: "What kind of projects have you worked on?",
+    a: "My work spans websites, desktop applications, UI/UX projects, and 3D visualizations. You can explore some of them in the projects section.",
   },
   {
-    q: "Sertifikasi apa yang Anda miliki?",
-    a: certifications.map((c) => `${c.name} (${c.issuer}, ${c.year})`).join("; ") + ".",
+    q: "What is your approach to working on a project?",
+    a: "I start by understanding the goals and requirements, then move into planning, design, and development. Each stage is refined along the way to ensure the final result meets its intended purpose.",
   },
 ];
+
