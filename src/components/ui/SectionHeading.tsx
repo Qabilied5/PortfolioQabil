@@ -1,15 +1,25 @@
-import TextReveal from "@/components/animations/TextReveal";
+import type { ReactNode } from "react";
 
-export default function SectionHeading({ label, title }: { label: string; title: string }) {
-  return (
-    <div data-shrink className="mb-14 sm:mb-20">
-      <p className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-accent-soft">
-        <span aria-hidden className="h-px w-8 bg-accent" />
-        {label}
-      </p>
-      <h2 className="max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-        <TextReveal text={title} />
-      </h2>
-    </div>
+type Props = {
+  label: string;
+  title?: ReactNode;
+  lead?: ReactNode;
+  /** false = tanpa kelas `rv` (dipakai saat pembungkusnya sudah `rv`). */
+  reveal?: boolean;
+  /** Jika diisi, heading dibungkus <div class={className}>. */
+  className?: string;
+};
+
+/** Kicker (.kick) + judul (h2) + paragraf pembuka (.lead) opsional. */
+export default function SectionHeading({ label, title, lead, reveal = true, className }: Props) {
+  const rv = reveal ? " rv" : "";
+  const body = (
+    <>
+      <p className={`kick${rv}`}>{label}</p>
+      {title !== undefined && <h2 className={reveal ? "rv" : undefined}>{title}</h2>}
+      {lead !== undefined && <p className={`lead${rv}`}>{lead}</p>}
+    </>
   );
+
+  return className ? <div className={className}>{body}</div> : body;
 }

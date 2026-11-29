@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/** Konten terpusat di dalam band lebar penuh: <div class="in ...">. */
 export default function Container({
   children,
   className,
@@ -8,9 +9,5 @@ export default function Container({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <div className={cn("mx-auto w-full max-w-[76rem] px-[var(--space-gutter)]", className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn("in", className)}>{children}</div>;
 }

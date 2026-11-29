@@ -1,13 +1,17 @@
-import type { ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type Props = {
   href: string;
   children: ReactNode;
   variant?: "primary" | "ghost";
+  /** Buka di tab baru (target + rel). */
   external?: boolean;
-  className?: string;
+  /** Tambahkan kelas `rv` agar muncul dengan animasi reveal. */
+  reveal?: boolean;
+  /** Atribut `download` untuk tautan file. */
+  download?: boolean;
+  style?: CSSProperties;
 };
 
 export default function Button({
@@ -15,22 +19,19 @@ export default function Button({
   children,
   variant = "primary",
   external = false,
-  className,
+  reveal = false,
+  download = false,
+  style,
 }: Props) {
   return (
     <a
+      className={cn("btn", variant === "ghost" && "ghost", reveal && "rv")}
+      style={style}
       href={href}
+      {...(download ? { download: true } : {})}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium transition-all duration-300",
-        variant === "primary"
-          ? "bg-accent text-white shadow-glow hover:bg-accent-soft hover:text-black"
-          : "border border-border bg-surface/60 hover:border-accent hover:text-accent-soft",
-        className,
-      )}
     >
       {children}
-      {external && <ArrowUpRight size={16} aria-hidden />}
     </a>
   );
 }

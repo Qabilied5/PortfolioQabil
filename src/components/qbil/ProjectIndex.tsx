@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import type { NotionProject } from "@/data/notion";
+import type { NotionProject } from "@/data/projects";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 

@@ -1,33 +1,35 @@
-import { stack } from "@/data/skills";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
-import Reveal from "@/components/animations/Reveal";
-import Stagger from "@/components/animations/Stagger";
+import Tag from "@/components/ui/Tag";
+import { delay } from "@/lib/utils";
+import { skillGroups, softSkills } from "@/data/skills";
 
+/** Section "Keahlian": kartu hard skills per kelompok + chip soft skills. */
 export default function TechStack() {
   return (
-    <Section id="stack" className="scroll-mt-20">
-      <SectionHeading label="Stack" title="Bahasa dan tools yang saya pakai." />
-      <div className="border-t border-border">
-        {stack.map((g) => (
-          <Reveal key={g.group} variant="left">
-            <div data-shrink className="grid gap-6 border-b border-border py-8 md:grid-cols-[12rem_1fr] md:py-10">
-              <p className="font-mono text-sm text-accent-soft">{g.group}</p>
-              <Stagger>
-                <ul className="flex flex-wrap gap-3">
-                  {g.items.map((item) => (
-                    <li
-                      key={item}
-                      data-stagger
-                      className="rounded-full border border-border bg-surface px-5 py-2.5 text-sm transition-colors duration-300 hover:border-accent hover:text-accent-soft"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </Stagger>
-            </div>
-          </Reveal>
+    <Section id="keahlian">
+      <SectionHeading label="Keahlian" title="Alat dan kemampuan." />
+      <div className="skills">
+        {skillGroups.map((g, gi) => (
+          <div className="card sk plain rv" style={gi ? delay(120) : undefined} key={g.title}>
+            <h3>{g.title}</h3>
+            {g.items.map((it) => (
+              <div className="row" key={it.name}>
+                <span>{it.name}</span>
+                <span>{it.note}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="kick rv" style={{ marginTop: "2.4rem", marginBottom: 0 }}>
+        Soft skills
+      </p>
+      <div className="chips">
+        {softSkills.map((s) => (
+          <Tag soft key={s}>
+            {s}
+          </Tag>
         ))}
       </div>
     </Section>

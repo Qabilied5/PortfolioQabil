@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-export default function Tag({ children }: { children: ReactNode }) {
-  return (
-    <li className="rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-muted">
-      {children}
-    </li>
-  );
+/** Chip kecil (.chip). `soft` = varian aksen untuk soft skills. */
+export default function Tag({ children, soft = false }: { children: ReactNode; soft?: boolean }) {
+  return <span className={cn("chip", soft && "soft")}>{children}</span>;
 }

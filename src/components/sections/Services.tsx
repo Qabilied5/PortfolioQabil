@@ -1,25 +1,21 @@
-import { services } from "@/data/content";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { delay } from "@/lib/utils";
+import { services } from "@/data/site";
 
 export default function Services() {
   return (
-    <Section id="services" className="scroll-mt-20">
-      <SectionHeading label="Layanan" title="Yang saya kerjakan" />
-      <ul className="border-t border-border">
+    <Section band id="layanan" innerClassName="c">
+      <SectionHeading label="Layanan" title="Yang bisa saya bantu." />
+      <div className="svc" style={{ textAlign: "left" }}>
         {services.map((s, i) => (
-          <li
-            key={s}
-            data-shrink
-            className="group flex items-baseline gap-6 border-b border-border py-7 sm:gap-10 sm:py-9"
-          >
-            <span className="font-mono text-sm text-accent">{String(i + 1).padStart(2, "0")}</span>
-            <span className="text-3xl font-medium tracking-tight text-foreground/90 transition-all duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:text-accent-soft sm:text-5xl">
-              {s}
-            </span>
-          </li>
+          <div className="card rv" style={i % 3 ? delay((i % 3) * 100) : undefined} key={s.title}>
+            <div className="ico">{s.icon}</div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
         ))}
-      </ul>
+      </div>
     </Section>
   );
 }

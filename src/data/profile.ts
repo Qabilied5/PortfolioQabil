@@ -1,10 +1,11 @@
 export const profile = {
   name: "Qabil Putra Sandi",
+  brand: "Qabil",
   role: "Frontend Developer | UI/UX Designer",
-  bio: "Saya adalah developer frontend yang berfokus pada pembuatan antarmuka pengguna yang menarik dan mudah digunakan.",
   email: "qabil.work@gmail.com",
-  socials: [
-    { label: "GitHub", href: "https://github.com/Qabilied5" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/QabilSandi" },
-  ],
+  github: "https://github.com/Qabilied5",
+  linkedin: "https://linkedin.com/in/QabilSandi",
+  photo: "/images/qabil-portrait.png",
+  cv: "/cv/CV_Qabil_Putra_Sandi.pdf",
+  cvFile: "CV_Qabil_Putra_Sandi.pdf",
 };
