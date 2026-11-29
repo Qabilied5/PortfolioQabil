@@ -185,7 +185,7 @@ function CvSection() {
 function Faq() {
   return (
     <Section id="faq">
-      <SectionHeading className="c" label="FAQ" title="Pertanyaan umum." />
+      <SectionHeading className="c" label="FAQ" title="Frequently Asked Questions" />
       <div className="faq rv">
         {faq.map((f) => (
           <details key={f.q}>

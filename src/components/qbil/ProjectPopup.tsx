@@ -1,0 +1,434 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
+import { gsap } from "@/lib/gsap";
+import { dummyDetail, projectDetails, type ProjectDetail } from "@/data/projectDetails";
+
+export type PopupProject = { name: string; text: string; meta: string };
+
+type Origin = {
+  card: HTMLElement;
+  artH: number;
+  startFont: number;
+  startPad: [number, number, number, number];
+};
+
+// Tuning
+const EASE = "power4.inOut"; // easing of the card <-> popup morph
+const OPEN_DURATION = 0.85;
+const CLOSE_DURATION = 0.75;
+
+const px = (v: string) => parseFloat(v) || 0;
+const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Detail for a project, matched by name (case and symbols ignored). Falls back to the dummy detail. */
+function findDetail(name: string): ProjectDetail {
+  const key = Object.keys(projectDetails).find((k) => norm(k) === norm(name));
+  return key ? projectDetails[key] : dummyDetail;
+}
+
+function lockPage() {
+  window.__lenis?.stop();
+  document.documentElement.dataset.pjOpen = "1";
+  if (!window.__lenis) document.documentElement.style.overflow = "hidden";
+}
+
+function unlockPage() {
+  window.__lenis?.start();
+  delete document.documentElement.dataset.pjOpen;
+  document.documentElement.style.overflow = "";
+}
+
+/** Final popup geometry for the current viewport. Leaves the panel at its natural (auto) height. */
+function measure(panel: HTMLElement, art: HTMLElement) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const W = Math.min(960, vw * 0.92);
+  const artH = Math.min(380, Math.max(200, vh * 0.38));
+  gsap.set(panel, { width: W, height: "auto" });
+  gsap.set(art, { height: artH });
+  const H = Math.min(panel.offsetHeight, vh * 0.88);
+  return { W, H, L: (vw - W) / 2, T: (vh - H) / 2, artH };
+}
+
+/**
+ * Clicking a `.tile[data-project]` card turns that card into a detail popup:
+ * the popup starts exactly on the card and grows into the centre of the screen
+ * (image first, then the text), and shrinks back into the card when closed.
+ * When the project has a real hero image, the card's placeholder art cross-fades
+ * into it during the morph.
+ */
+export default function ProjectPopup({ projects }: { projects: PopupProject[] }) {
+  const [active, setActive] = useState<number | null>(null);
+  const activeRef = useRef<number | null>(null);
+  const closing = useRef(false);
+  const origin = useRef<Origin | null>(null);
+  const timeline = useRef<gsap.core.Timeline | null>(null);
+
+  const backRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const artRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  /* ---------- close: popup shrinks back into its card ---------- */
+  const requestClose = useCallback(() => {
+    const o = origin.current;
+    const panel = panelRef.current;
+    const art = artRef.current;
+    const body = bodyRef.current;
+    const more = moreRef.current;
+    const back = backRef.current;
+    const closeBtn = closeRef.current;
+    const ghost = ghostRef.current;
+    if (!o || !panel || !art || !body || !more || !back || !closeBtn || closing.current) return;
+    const title = panel.querySelector<HTMLElement>(".pj-title");
+    if (!title) return;
+
+    closing.current = true;
+    timeline.current?.kill();
+
+    const done = () => {
+      o.card.style.visibility = "";
+      unlockPage();
+      origin.current = null;
+      activeRef.current = null;
+      closing.current = false;
+      setActive(null);
+      o.card.focus({ preventScroll: true });
+    };
+
+    if (prefersReduced()) {
+      done();
+      return;
+    }
+
+    const rect = o.card.getBoundingClientRect();
+    body.style.overflowY = "hidden";
+    body.scrollTop = 0;
+
+    const t = gsap.timeline({ defaults: { ease: EASE, duration: CLOSE_DURATION }, onComplete: done });
+    t.to(closeBtn, { opacity: 0, scale: 0.6, duration: 0.2, ease: "power2.in" }, 0)
+      .to(more.children, { opacity: 0, y: 16, duration: 0.2, ease: "power2.in", stagger: 0.03 }, 0)
+      .to(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, 0.1)
+      .to(art, { height: o.artH }, 0.1)
+      .to(title, { fontSize: o.startFont }, 0.1)
+      .to(
+        body,
+        {
+          paddingTop: o.startPad[0],
+          paddingRight: o.startPad[1],
+          paddingBottom: o.startPad[2],
+          paddingLeft: o.startPad[3],
+        },
+        0.1,
+      )
+      .to(back, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 0.3);
+    // Bring the card's placeholder art back so the popup lands as the original card.
+    if (ghost) t.to(ghost, { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 0.1);
+    timeline.current = t;
+  }, []);
+
+  /* ---------- open: card -> popup (runs right after the popup DOM exists) ---------- */
+  useLayoutEffect(() => {
+    if (active === null) return;
+    const o = origin.current;
+    const panel = panelRef.current;
+    const art = artRef.current;
+    const body = bodyRef.current;
+    const more = moreRef.current;
+    const back = backRef.current;
+    const closeBtn = closeRef.current;
+    const ghost = ghostRef.current;
+    if (!o || !panel || !art || !body || !more || !back || !closeBtn) return;
+    const title = panel.querySelector<HTMLElement>(".pj-title");
+    if (!title) return;
+
+    // Final values come from the stylesheet, then the panel is moved onto the card.
+    const bs = getComputedStyle(body);
+    const finalPad = {
+      paddingTop: px(bs.paddingTop),
+      paddingRight: px(bs.paddingRight),
+      paddingBottom: px(bs.paddingBottom),
+      paddingLeft: px(bs.paddingLeft),
+    };
+    const finalFont = px(getComputedStyle(title).fontSize);
+    const g = measure(panel, art);
+    const rect = o.card.getBoundingClientRect();
+    const items = Array.from(more.children);
+
+    o.card.style.visibility = "hidden";
+
+    if (prefersReduced()) {
+      gsap.set(panel, { left: g.L, top: g.T, width: g.W, height: g.H, autoAlpha: 1 });
+      gsap.set(back, { opacity: 1 });
+      gsap.set(closeBtn, { opacity: 1 });
+      if (ghost) gsap.set(ghost, { opacity: 0 });
+      body.style.overflowY = "auto";
+      closeBtn.focus({ preventScroll: true });
+      return;
+    }
+
+    gsap.set(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, autoAlpha: 1 });
+    gsap.set(art, { height: o.artH });
+    gsap.set(title, { fontSize: o.startFont });
+    gsap.set(body, {
+      paddingTop: o.startPad[0],
+      paddingRight: o.startPad[1],
+      paddingBottom: o.startPad[2],
+      paddingLeft: o.startPad[3],
+    });
+    gsap.set(items, { opacity: 0, y: 28 });
+    gsap.set(closeBtn, { opacity: 0, scale: 0.6 });
+    gsap.set(back, { opacity: 0 });
+    if (ghost) gsap.set(ghost, { opacity: 1 });
+    panel.focus({ preventScroll: true });
+
+    const t = gsap.timeline({
+      defaults: { ease: EASE, duration: OPEN_DURATION },
+      onComplete: () => {
+        body.style.overflowY = "auto";
+        closeBtn.focus({ preventScroll: true });
+      },
+    });
+    t.to(back, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0)
+      .to(panel, { left: g.L, top: g.T, width: g.W, height: g.H }, 0)
+      .to(art, { height: g.artH }, 0)
+      .to(title, { fontSize: finalFont }, 0)
+      .to(body, finalPad, 0)
+      .to(items, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.09 }, 0.5)
+      .to(closeBtn, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(2.4)" }, 0.55);
+    // The card's placeholder art dissolves into the real image while the popup grows.
+    if (ghost) t.to(ghost, { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.15);
+
+    timeline.current = t;
+    return () => {
+      t.kill();
+    };
+  }, [active]);
+
+  /* ---------- keep the popup centred while it is open ---------- */
+  useEffect(() => {
+    if (active === null) return;
+    const onResize = () => {
+      const panel = panelRef.current;
+      const art = artRef.current;
+      if (!panel || !art || closing.current || timeline.current?.isActive()) return;
+      const g = measure(panel, art);
+      gsap.set(panel, { left: g.L, top: g.T, width: g.W, height: g.H });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [active]);
+
+  /* ---------- open on click / Enter / Space, close on Escape ---------- */
+  useEffect(() => {
+    const open = (card: HTMLElement) => {
+      if (activeRef.current !== null || closing.current) return;
+      const i = Number(card.dataset.project);
+      if (!projects[i]) return;
+
+      const art = card.querySelector<HTMLElement>(".art");
+      const title = card.querySelector<HTMLElement>("h3");
+      const txt = card.querySelector<HTMLElement>(".txt");
+      const cs = txt ? getComputedStyle(txt) : null;
+
+      origin.current = {
+        card,
+        artH: art ? art.getBoundingClientRect().height : 200,
+        startFont: title ? px(getComputedStyle(title).fontSize) : 22,
+        startPad: cs
+          ? [px(cs.paddingTop), px(cs.paddingRight), px(cs.paddingBottom), px(cs.paddingLeft)]
+          : [20, 24, 26, 24],
+      };
+      activeRef.current = i;
+      lockPage();
+      setActive(i);
+    };
+
+    const onClick = (e: MouseEvent) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".tile[data-project]");
+      if (card) open(card);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (activeRef.current !== null) {
+        if (e.key === "Escape") requestClose();
+        else if (e.key === "Tab") {
+          e.preventDefault();
+          closeRef.current?.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const target = e.target as HTMLElement;
+      if (target.matches(".tile[data-project]")) {
+        e.preventDefault();
+        open(target);
+      }
+    };
+
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+      if (origin.current) origin.current.card.style.visibility = "";
+      if (activeRef.current !== null) unlockPage();
+    };
+  }, [projects, requestClose]);
+
+  if (active === null) return null;
+  const project = projects[active];
+  if (!project) return null;
+
+  const detail = findDetail(project.name);
+  const gallery = detail.gallery ?? [];
+  const tone = `s${(active % 4) + 1}`;
+
+  return createPortal(
+    <>
+      <div ref={backRef} className="pj-back" onClick={requestClose} aria-hidden="true" />
+      <div
+        ref={panelRef}
+        className="pj-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pj-title"
+        tabIndex={-1}
+        data-lenis-prevent
+      >
+        <div ref={artRef} className={`pj-art ${tone}`}>
+          {detail.image ? (
+            <>
+              <Image
+                src={detail.image}
+                alt={detail.imageAlt ?? project.name}
+                fill
+                priority
+                sizes="(max-width: 960px) 92vw, 960px"
+                style={{ objectFit: "cover", objectPosition: detail.imagePosition ?? "center top" }}
+              />
+              <div ref={ghostRef} className={`pj-ghost ${tone}`} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <u />
+              </div>
+            </>
+          ) : (
+            <>
+              <i />
+              <i />
+              <i />
+              <u />
+              <span className="pj-badge">Gambar dummy</span>
+            </>
+          )}
+        </div>
+
+        <div ref={bodyRef} className="pj-body" data-lenis-prevent>
+          <h3 id="pj-title" className="pj-title">
+            {project.name}
+          </h3>
+          <p className="pj-text">{project.text}</p>
+          <p className="m">{project.meta}</p>
+
+          <div ref={moreRef} className="pj-more">
+            {(detail.subtitle || (detail.roles && detail.roles.length > 0)) && (
+              <div className="pj-head">
+                {detail.subtitle && <p className="pj-sub">{detail.subtitle}</p>}
+                {detail.roles && detail.roles.length > 0 && (
+                  <ul className="pj-chips">
+                    {detail.roles.map((r) => (
+                      <li className="pj-chip" key={r}>
+                        {r}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {detail.sections.map((s) => (
+              <div className="pj-sec" key={s.title}>
+                <h4>{s.title}</h4>
+                <div className="pj-paras">
+                  {(Array.isArray(s.text) ? s.text : [s.text]).map((t) => (
+                    <p key={t}>{t}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {gallery.length > 0 && (
+              <div className="pj-sec">
+                <h4>{detail.galleryTitle ?? "Tampilan"}</h4>
+                <div className={`pj-gallery${gallery.length % 2 ? " lead" : ""}`}>
+                  {gallery.map((g) => (
+                    <figure className="pj-shot" key={g.src}>
+                      <Image
+                        src={g.src}
+                        alt={g.alt}
+                        fill
+                        sizes="(max-width: 600px) 92vw, 880px"
+                        style={{ objectFit: "cover", objectPosition: "center top" }}
+                      />
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {detail.stack && detail.stack.length > 0 && (
+              <div className="pj-sec">
+                <h4>Tech Stack</h4>
+                <dl className="pj-stack">
+                  {detail.stack.map((g) => (
+                    <div className="pj-stack-row" key={g.group}>
+                      <dt>{g.group}</dt>
+                      <dd>
+                        {g.items.map((it) => (
+                          <span className="pj-chip" key={it}>
+                            {it}
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            {detail.steps && detail.steps.length > 0 && (
+              <div className="pj-sec">
+                <h4>Proses</h4>
+                <ol className="pj-steps">
+                  {detail.steps.map((s, i) => (
+                    <li className="pj-step" key={s.title}>
+                      <b>{String(i + 1).padStart(2, "0")}</b>
+                      <div>
+                        <h5>{s.title}</h5>
+                        <p>{s.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <button ref={closeRef} type="button" className="pj-x" aria-label="Tutup detail proyek" onClick={requestClose}>
+          &times;
+        </button>
+      </div>
+    </>,
+    document.body,
+  );
+}
