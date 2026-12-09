@@ -99,4 +99,89 @@ export const projectDetails: Record<string, ProjectDetail> = {
       },
     ],
   },
+
+  "Workflow Automation System": {
+    subtitle: "Browser Automation & Workflow Management",
+    roles: [
+      "Python Development",
+      "Browser Automation",
+      "Workflow Automation",
+    ],
+    sections: [
+      {
+        title: "Masalah",
+        text: [
+          "Proses operasional berbasis web sering kali melibatkan pekerjaan repetitif, seperti mengelola banyak data, melakukan interaksi melalui browser, memproses permintaan secara berulang, serta memantau hasil setiap pekerjaan secara manual. Proses tersebut membutuhkan waktu dan berisiko menimbulkan kesalahan ketika dilakukan dalam skala besar.",
+          "Diperlukan sistem automasi yang mampu mengintegrasikan pemrosesan data, interaksi browser, validasi, dan pencatatan hasil dalam satu workflow yang terstruktur.",
+        ],
+      },
+      {
+        title: "Solusi",
+        text: [
+          "Mengembangkan sistem workflow automation berbasis Python yang mengintegrasikan browser automation dan pemrosesan data Excel untuk menjalankan berbagai tugas operasional berbasis web secara otomatis.",
+          "Sistem dirancang menggunakan pendekatan modular, sehingga proses pengolahan data, interaksi browser, validasi tindakan, serta pengelolaan status pekerjaan dapat dipisahkan dan dikembangkan secara terstruktur.",
+          "Implementasi mencakup automated batch processing, pengecekan kondisi sebelum eksekusi, pencegahan tindakan duplikat, error handling, retry mechanism, serta verifikasi hasil untuk memastikan setiap proses berjalan sesuai kondisi yang ditentukan.",
+        ],
+      },
+      {
+        title: "Fitur Utama",
+        text: [
+          "Browser Automation: Mengotomatisasi interaksi dengan elemen web melalui Playwright dan Chromium.",
+          "Excel-Based Data Processing: Membaca, memvalidasi, dan memperbarui data pekerjaan menggunakan Excel sebagai sumber input dan pencatatan hasil.",
+          "Batch Execution: Menjalankan pekerjaan terhadap banyak data secara berurutan dengan pengaturan batas eksekusi.",
+          "Automated Validation: Memastikan input dan kondisi tindakan sesuai sebelum proses dijalankan.",
+          "Duplicate Prevention: Memeriksa kondisi data untuk menghindari tindakan yang sudah pernah berhasil dilakukan.",
+          "Error Handling & Recovery: Mengelola kegagalan proses, menyediakan mekanisme retry, dan melakukan pengecekan ulang terhadap pekerjaan yang gagal.",
+          "Progress Persistence: Menyimpan status setiap pekerjaan secara langsung agar progress tetap tersedia ketika proses dihentikan.",
+          "Dry-Run Mode: Menguji alur automasi tanpa melakukan perubahan permanen pada sistem target.",
+          "Execution Diagnostics: Mengambil screenshot pada kondisi tertentu untuk membantu proses debugging dan troubleshooting.",
+        ],
+      },
+    ],
+    stack: [
+      {
+        group: "Programming Language",
+        items: ["Python"],
+      },
+      {
+        group: "Browser Automation",
+        items: ["Playwright", "Chromium", "Chrome DevTools Protocol"],
+      },
+      {
+        group: "Data Processing",
+        items: ["OpenPyXL", "Microsoft Excel"],
+      },
+      {
+        group: "Development Tools",
+        items: ["Visual Studio Code", "Google Chrome"],
+      },
+    ],
+    steps: [
+      {
+        title: "Workflow Analysis",
+        text: "Mengidentifikasi proses operasional yang repetitif, memahami struktur data, menentukan kondisi eksekusi, serta menyusun alur automasi berdasarkan kebutuhan pekerjaan.",
+      },
+      {
+        title: "System Architecture",
+        text: "Membangun struktur aplikasi Python secara modular dengan memisahkan konfigurasi, browser utilities, pemrosesan Excel, validasi, dan logika eksekusi utama.",
+      },
+      {
+        title: "Browser Automation Development",
+        text: "Mengimplementasikan interaksi browser menggunakan Playwright dengan memanfaatkan sesi Chrome yang sudah terautentikasi melalui Chrome DevTools Protocol.",
+      },
+      {
+        title: "Data Processing & Integration",
+        text: "Mengintegrasikan OpenPyXL untuk membaca data secara batch, memvalidasi input, memperbarui status pekerjaan, dan menyimpan hasil eksekusi ke dalam Excel.",
+      },
+      {
+        title: "Validation & Error Handling",
+        text: "Mengembangkan mekanisme validasi sebelum tindakan dijalankan, pencegahan duplikasi, penanganan error, retry, serta verifikasi ulang hasil proses.",
+      },
+      {
+        title: "Testing & Reliability",
+        text: "Melakukan pengujian workflow, dry-run execution, pengujian integrasi Excel, serta pemeriksaan hasil untuk meningkatkan keandalan dan konsistensi sistem.",
+      },
+    ],
+  },
+
 };

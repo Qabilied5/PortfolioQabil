@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { gsap } from "@/lib/gsap";
+import { projectDetails } from "@/data/projectDetails";
 
 /**
  * Behaviour layer for the page markup: reveal effects, hero text selection,
@@ -167,6 +168,42 @@ export default function Effects() {
       c.dataset.fx = "pop";
       sv(c, { r: `${(i * 37) % 30 - 15}deg`, d: `${i * 80}ms` });
       io.observe(c);
+    });
+
+    /* ---------- kartu project: setelah animasi placeholder selesai, gambar project muncul ---------- */
+    const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const showCardImage = (tile: HTMLElement) => {
+      if (tile.dataset.img) return;
+      const art = tile.querySelector<HTMLElement>(".art");
+      const name = tile.querySelector("h3")?.textContent ?? "";
+      const key = Object.keys(projectDetails).find((k) => normName(k) === normName(name));
+      const d = key ? projectDetails[key] : undefined;
+      if (!art || !d?.image) return;
+      tile.dataset.img = "1";
+      const wrap = document.createElement("div");
+      wrap.className = "art-img";
+      wrap.setAttribute("aria-hidden", "true");
+      const img = new Image();
+      img.alt = "";
+      img.decoding = "async";
+      img.draggable = false;
+      img.style.objectPosition = d.imagePosition ?? "center top";
+      img.onload = () => {
+        wrap.append(img);
+        art.append(wrap);
+        requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add("on")));
+      };
+      img.src = d.image;
+    };
+    const tileWatch = new MutationObserver((ms) =>
+      ms.forEach((m) => {
+        const t = m.target as HTMLElement;
+        if (t.classList.contains("rdy")) showCardImage(t);
+      }),
+    );
+    $(".tile").forEach((t) => {
+      if (t.classList.contains("rdy")) showCardImage(t);
+      else tileWatch.observe(t, { attributes: true, attributeFilter: ["class"] });
     });
 
     /* ---------- split text into words / characters ---------- */

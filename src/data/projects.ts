@@ -56,7 +56,7 @@ export const featured: { name: string; text: string; meta: string }[] = [
     meta: "Programming \u00b7 UI/UX Designer",
   },
   {
-    name: "Automation Project",
+    name: "Workflow Automation System",
     text: "Proyek dengan peran programming dan perancangan UI/UX.",
     meta: "Programming \u00b7 UI/UX Designer",
   },
