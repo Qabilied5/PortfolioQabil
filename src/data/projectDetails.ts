@@ -184,4 +184,130 @@ export const projectDetails: Record<string, ProjectDetail> = {
     ],
   },
 
+
+  "Qrents - Financial Management": {
+    image: "/images/projects/Qrents/COVER.png",
+    imageAlt: "Tampilan dashboard Qrents",
+    imagePosition: "center top",
+    subtitle: "Property & Rental Management System",
+    roles: [
+      "UI/UX Design",
+      "Full-Stack Development",
+      "Database Integration",
+    ],
+    sections: [
+      {
+        title: "Masalah",
+        text: [
+          "Pengelolaan properti sewaan melibatkan berbagai aktivitas, mulai dari pencatatan informasi properti, pengelolaan penyewa, pemantauan pembayaran, hingga pencatatan pendapatan dan pengeluaran. Ketika proses tersebut dikelola secara terpisah, pemilik properti akan kesulitan memantau kondisi operasional dan keuangan secara menyeluruh.",
+          "Diperlukan sebuah sistem terintegrasi yang mampu menyederhanakan administrasi properti, mengelola transaksi keuangan, serta menyediakan informasi yang akurat untuk membantu pemilik mengambil keputusan.",
+        ],
+      },
+      {
+        title: "Solusi",
+        text: [
+          "Mengembangkan Qrents, sebuah aplikasi manajemen properti berbasis web yang mengintegrasikan pengelolaan properti, penyewa, transaksi keuangan, cicilan, dan laporan dalam satu platform.",
+          "Platform menyediakan dashboard analitik untuk memantau pendapatan, pengeluaran, keuntungan bersih, status okupansi, dan arus kas. Dilengkapi dengan autentikasi pengguna, integrasi Google OAuth, serta fitur Progressive Web App (PWA) untuk memberikan pengalaman penggunaan yang lebih fleksibel.",
+        ],
+      },
+      {
+        title: "Fitur Utama",
+        text: [
+          "Dashboard & Analytics: Menampilkan ringkasan keuangan, statistik okupansi properti, transaksi, serta grafik pendapatan dan pengeluaran selama enam bulan terakhir.",
+          "Property Management: Mengelola informasi properti, kategori, alamat, harga sewa, dan status ketersediaan.",
+          "Tenant Management: Mengelola data penyewa, informasi kontak, perjanjian sewa, deposit, dan periode penyewaan.",
+          "Income & Expense Tracking: Mencatat dan mengategorikan pendapatan sewa serta pengeluaran operasional properti.",
+          "Cash Flow Management: Memantau pemasukan dan pengeluaran non-sewa secara terpisah.",
+          "Installment Management: Mengelola jadwal cicilan, riwayat pembayaran, sisa tagihan, dan pembayaran sekaligus.",
+          "Financial Reports: Menyajikan laporan keuangan berdasarkan properti dan periode, termasuk ekspor data ke format CSV.",
+          "Authentication: Mendukung registrasi, login, JWT-based authentication, dan Google OAuth 2.0.",
+          "Reminders & Calendar: Memantau tenggat pembayaran sewa, jadwal cicilan, dan masa berakhir kontrak.",
+          "Progressive Web App: Mendukung pengalaman aplikasi web yang dapat diinstal pada perangkat.",
+        ],
+      },
+    ],
+    galleryTitle: "Tampilan platform",
+    gallery: [
+      { src: "/images/projects/Qrents/1.png", alt: "Dashboard Qrents" },
+      { src: "/images/projects/Qrents/2.png", alt: "Manajemen properti Qrents" },
+      { src: "/images/projects/Qrents/3.png", alt: "Manajemen penyewa Qrents" },
+      { src: "/images/projects/Qrents/4.png", alt: "Pengelolaan pendapatan Qrents" },
+      { src: "/images/projects/Qrents/5.png", alt: "Pengelolaan pengeluaran Qrents" },
+      { src: "/images/projects/Qrents/6.png", alt: "Manajemen kas Qrents" },
+      { src: "/images/projects/Qrents/7.png", alt: "Manajemen cicilan Qrents" },
+      { src: "/images/projects/Qrents/8.png", alt: "Laporan keuangan Qrents" },
+      { src: "/images/projects/Qrents/9.png", alt: "Pengaturan aplikasi Qrents" },
+    ],
+    stack: [
+      {
+        group: "Frontend",
+        items: ["HTML5", "CSS3", "JavaScript"],
+      },
+      {
+        group: "Backend",
+        items: ["Node.js", "Express.js", "REST API"],
+      },
+      {
+        group: "Database",
+        items: ["MongoDB", "Mongoose"],
+      },
+      {
+        group: "Authentication & Security",
+        items: [
+          "JWT",
+          "Passport.js",
+          "Google OAuth 2.0",
+          "bcryptjs",
+          "CORS",
+        ],
+      },
+      {
+        group: "Data Visualization",
+        items: ["Chart.js"],
+      },
+      {
+        group: "Web Application",
+        items: ["Progressive Web App (PWA)"],
+      },
+      {
+        group: "Deployment",
+        items: ["Vercel", "Render"],
+      },
+      {
+        group: "Development Tools",
+        items: ["Visual Studio Code", "Git", "GitHub"],
+      },
+    ],
+    steps: [
+      {
+        title: "Research & Planning",
+        text: "Mengidentifikasi kebutuhan pengelolaan properti, penyewa, transaksi keuangan, dan administrasi sewa. Menentukan struktur fitur, kebutuhan data, serta alur operasional aplikasi.",
+      },
+      {
+        title: "UI/UX Design",
+        text: "Merancang dashboard, navigasi, halaman manajemen properti, penyewa, transaksi, dan laporan keuangan dengan mempertimbangkan usability, konsistensi visual, serta efisiensi pengelolaan data.",
+      },
+      {
+        title: "Front-End Development",
+        text: "Mengimplementasikan antarmuka responsif menggunakan HTML5, CSS3, dan JavaScript, termasuk dashboard interaktif, formulir pengelolaan data, visualisasi keuangan, dan navigasi aplikasi.",
+      },
+      {
+        title: "Backend & Database Development",
+        text: "Mengembangkan REST API menggunakan Node.js dan Express.js, mengintegrasikan MongoDB melalui Mongoose, serta mengimplementasikan operasi CRUD untuk pengelolaan properti, penyewa, dan transaksi.",
+      },
+      {
+        title: "Authentication & Security",
+        text: "Mengimplementasikan autentikasi berbasis JWT, integrasi Google OAuth 2.0 menggunakan Passport.js, serta mekanisme password hashing dan konfigurasi keamanan aplikasi.",
+      },
+      {
+        title: "Financial Analytics & Integration",
+        text: "Mengembangkan logika perhitungan pendapatan, pengeluaran, keuntungan bersih, dan arus kas. Mengintegrasikan Chart.js untuk visualisasi data serta fitur laporan dan ekspor CSV.",
+      },
+      {
+        title: "Testing & Deployment",
+        text: "Melakukan pengujian API, validasi data, autentikasi, dan fungsionalitas aplikasi. Mengimplementasikan Progressive Web App serta melakukan deployment frontend dan backend menggunakan Vercel dan Render.",
+      },
+    ],
+  },
+
 };

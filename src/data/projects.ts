@@ -52,7 +52,7 @@ export const projects: NotionProject[] = [
 export const featured: { name: string; text: string; meta: string }[] = [
   {
     name: "Indotrading AI",
-    text: "Website rumah sewa. UI/UX dirancang dari kebutuhan pemilik dan pengunjung, front-end responsif dengan HTML, CSS, dan JavaScript, lalu terhubung ke domain wismadamai.com.",
+    text: "AI-powered business management dashboard featuring CRM, chatbot integration, lead management, sales pipelines, appointment scheduling, and analytics. Built with Next.js and TypeScript.",
     meta: "Programming \u00b7 UI/UX Designer",
   },
   {
@@ -67,7 +67,7 @@ export const featured: { name: string; text: string; meta: string }[] = [
   },
   {
     name: "Qrents - Financial Management",
-    text: "Aplikasi manajemen kontrakan dengan Java, JavaFX, dan SQL. Mengerjakan back-end, front-end, dan desain UI/UX.",
-    meta: "Java \u00b7 JavaFX \u00b7 SQL",
+    text: "Property management platform for managing rental properties, tenants, financial transactions, and performance analytics through an integrated dashboard.",
+    meta: "Programming \u00b7 UI/UX \u00b7 Data Management",
   },
 ];

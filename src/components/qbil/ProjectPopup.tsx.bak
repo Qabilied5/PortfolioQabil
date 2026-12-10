@@ -13,6 +13,7 @@ type Origin = {
   artH: number;
   startFont: number;
   startPad: [number, number, number, number];
+  hasImg: boolean;
 };
 
 // Tuning
@@ -75,6 +76,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
   const bodyRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   /* ---------- close: popup shrinks back into its card ---------- */
   const requestClose = useCallback(() => {
@@ -109,8 +111,9 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
     }
 
     const rect = o.card.getBoundingClientRect();
-    body.style.overflowY = "hidden";
-    body.scrollTop = 0;
+    if (scrollRef.current) scrollRef.current.style.overflowY = "hidden";
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    gsap.to(art, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
 
     const t = gsap.timeline({ defaults: { ease: EASE, duration: CLOSE_DURATION }, onComplete: done });
     t.to(closeBtn, { opacity: 0, scale: 0.6, duration: 0.2, ease: "power2.in" }, 0)
@@ -130,7 +133,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
       )
       .to(back, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 0.3);
     // Bring the card's placeholder art back so the popup lands as the original card.
-    if (ghost) t.to(ghost, { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 0.1);
+    if (ghost && !o.hasImg) t.to(ghost, { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 0.1);
     timeline.current = t;
   }, []);
 
@@ -169,7 +172,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
       gsap.set(back, { opacity: 1 });
       gsap.set(closeBtn, { opacity: 1 });
       if (ghost) gsap.set(ghost, { opacity: 0 });
-      body.style.overflowY = "auto";
+      if (scrollRef.current) scrollRef.current.style.overflowY = "auto";
       closeBtn.focus({ preventScroll: true });
       return;
     }
@@ -186,13 +189,13 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
     gsap.set(items, { opacity: 0, y: 28 });
     gsap.set(closeBtn, { opacity: 0, scale: 0.6 });
     gsap.set(back, { opacity: 0 });
-    if (ghost) gsap.set(ghost, { opacity: 1 });
+    if (ghost) gsap.set(ghost, { opacity: o.hasImg ? 0 : 1 });
     panel.focus({ preventScroll: true });
 
     const t = gsap.timeline({
       defaults: { ease: EASE, duration: OPEN_DURATION },
       onComplete: () => {
-        body.style.overflowY = "auto";
+        if (scrollRef.current) scrollRef.current.style.overflowY = "auto";
         closeBtn.focus({ preventScroll: true });
       },
     });
@@ -204,7 +207,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
       .to(items, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.09 }, 0.5)
       .to(closeBtn, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(2.4)" }, 0.55);
     // The card's placeholder art dissolves into the real image while the popup grows.
-    if (ghost) t.to(ghost, { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.15);
+    if (ghost && !o.hasImg) t.to(ghost, { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.15);
 
     timeline.current = t;
     return () => {
@@ -226,6 +229,22 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
     return () => window.removeEventListener("resize", onResize);
   }, [active]);
 
+  /* ---------- scroll popup: hero (.pj-art) memudar & naik pelan-pelan ---------- */
+  useEffect(() => {
+    if (active === null) return;
+    const s = scrollRef.current;
+    const art = artRef.current;
+    if (!s || !art) return;
+    const onScroll = () => {
+      if (closing.current) return;
+      const h = art.offsetHeight || 1;
+      const p = Math.min(1, Math.max(0, s.scrollTop / (h * 0.9)));
+      gsap.set(art, { opacity: 1 - p, y: -s.scrollTop * 0.2 });
+    };
+    s.addEventListener("scroll", onScroll, { passive: true });
+    return () => s.removeEventListener("scroll", onScroll);
+  }, [active]);
+
   /* ---------- open on click / Enter / Space, close on Escape ---------- */
   useEffect(() => {
     const open = (card: HTMLElement) => {
@@ -240,6 +259,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
 
       origin.current = {
         card,
+        hasImg: !!card.querySelector(".art-img.on"),
         artH: art ? art.getBoundingClientRect().height : 200,
         startFont: title ? px(getComputedStyle(title).fontSize) : 22,
         startPad: cs
@@ -303,6 +323,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
         tabIndex={-1}
         data-lenis-prevent
       >
+        <div ref={scrollRef} className="pj-scroll" data-lenis-prevent>
         <div ref={artRef} className={`pj-art ${tone}`}>
           {detail.image ? (
             <>
@@ -311,6 +332,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
                 alt={detail.imageAlt ?? project.name}
                 fill
                 priority
+                unoptimized
                 sizes="(max-width: 960px) 92vw, 960px"
                 style={{ objectFit: "cover", objectPosition: detail.imagePosition ?? "center top" }}
               />
@@ -332,7 +354,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
           )}
         </div>
 
-        <div ref={bodyRef} className="pj-body" data-lenis-prevent>
+        <div ref={bodyRef} className="pj-body">
           <h3 id="pj-title" className="pj-title">
             {project.name}
           </h3>
@@ -422,6 +444,8 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
               </div>
             )}
           </div>
+        </div>
+
         </div>
 
         <button ref={closeRef} type="button" className="pj-x" aria-label="Tutup detail proyek" onClick={requestClose}>

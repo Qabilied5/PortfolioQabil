@@ -359,3 +359,30 @@ html[data-pj-open]{scrollbar-gutter:stable}
 .pj-scroll{flex:1;min-height:0;overflow:hidden;overscroll-behavior:contain}
 .pj-body{flex:none;min-height:auto;overflow:visible}
 .pj-art{will-change:transform,opacity}
+/* ---------- galeri popup: scroll-triggered horizontal scrolling ---------- */
+.pj-hg{margin-top:.9rem;margin-inline:-44px}
+.pj-hg-pin{position:sticky;top:0;overflow:hidden;display:grid;gap:14px}
+.pj-hg-track{display:flex;align-items:center;gap:14px;width:max-content;padding-inline:44px;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.pj-hg-shot{flex:none;height:clamp(200px,44vh,380px);margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+.pj-hg-shot img{display:block;height:100%;width:auto;max-width:none;user-select:none;-webkit-user-drag:none}
+.pj-hg-bar{display:block;height:2px;margin-inline:44px;border-radius:2px;background:var(--line);overflow:hidden}
+.pj-hg-bar i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left}
+@media (max-width:600px){.pj-hg{margin-inline:-22px}.pj-hg-track{padding-inline:22px}.pj-hg-bar{margin-inline:22px}.pj-hg-shot{height:clamp(180px,38vh,300px)}}
+@media (prefers-reduced-motion:reduce){.pj-hg-track{transition:none}}
+
+/* hg-fix: kunci kolom grid supaya track galeri tidak melebarkan popup */
+.pj-more{grid-template-columns:minmax(0,1fr)}
+.pj-sec{min-width:0}
+.pj-hg-pin{display:block}
+.pj-hg-bar{margin-top:14px}
+
+/* hg-magnet: galeri digerakkan cursor (tanpa pin / scroll-trigger) */
+.pj-hg{height:auto !important}
+.pj-hg-pin{position:relative;top:auto;overflow-x:auto;overflow-y:hidden;padding-top:16px;scrollbar-width:none;scroll-snap-type:x proximity}
+.pj-hg-pin::-webkit-scrollbar{display:none}
+.pj-hg-pin.is-mag{overflow:hidden;cursor:ew-resize;scroll-snap-type:none}
+.pj-hg-pin:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:16px}
+.pj-hg-track{position:relative;transition:none;will-change:transform}
+.pj-hg-shot{scroll-snap-align:center;will-change:transform}
+.pj-hg-bar{margin-top:22px}
+.pj-hg-pin:not(.is-mag) .pj-hg-bar{display:none}

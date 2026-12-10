@@ -391,19 +391,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
             {gallery.length > 0 && (
               <div className="pj-sec">
                 <h4>{detail.galleryTitle ?? "Tampilan"}</h4>
-                <div className={`pj-gallery${gallery.length % 2 ? " lead" : ""}`}>
-                  {gallery.map((g) => (
-                    <figure className="pj-shot" key={g.src}>
-                      <Image
-                        src={g.src}
-                        alt={g.alt}
-                        fill
-                        sizes="(max-width: 600px) 92vw, 880px"
-                        style={{ objectFit: "cover", objectPosition: "center top" }}
-                      />
-                    </figure>
-                  ))}
-                </div>
+                <HGallery items={gallery} />
               </div>
             )}
 
@@ -454,5 +442,145 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
       </div>
     </>,
     document.body,
+  );
+}
+
+/* ---------- galeri: gambar bergeser mengikuti cursor + efek magnet (tanpa scroll-trigger) ---------- */
+function HGallery({ items }: { items: { src: string; alt: string }[] }) {
+  const pinRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const pin = pinRef.current;
+    const track = trackRef.current;
+    const bar = barRef.current;
+    if (!pin || !track) return;
+    // layar sentuh / tanpa hover: geser native (lihat CSS .pj-hg-pin:not(.is-mag))
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    pin.classList.add("is-mag");
+
+    const reduce = prefersReduced();
+    const figs = Array.from(track.children) as HTMLElement[];
+    const cur = figs.map(() => ({ x: 0, y: 0, s: 1 }));
+    const RADIUS = 340; // jarak (px) di mana gambar mulai "tertarik" ke cursor
+    let dist = 0; // jarak geser horizontal total
+    let x = 0; // posisi track sekarang
+    let tx = 0; // posisi track yang dituju
+    let px = 0;
+    let py = 0;
+    let inside = false;
+    let raf = 0;
+    let last = 0;
+
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      x += (tx - x) * (reduce ? 1 : 1 - Math.exp(-dt * 7));
+      track.style.transform = `translate3d(${x}px,0,0)`;
+      if (bar) bar.style.transform = `scaleX(${dist > 0 ? Math.min(1, Math.max(0, -x / dist)) : 0})`;
+
+      let busy = Math.abs(tx - x) > 0.2;
+      const km = 1 - Math.exp(-dt * 10);
+      figs.forEach((f, i) => {
+        let gx = 0;
+        let gy = 0;
+        let gs = 1;
+        if (inside && !reduce) {
+          // efek magnet: gambar yang dekat cursor tertarik ke arahnya + sedikit membesar
+          const cx = f.offsetLeft + f.offsetWidth / 2 + x;
+          const cy = track.offsetTop + f.offsetTop + f.offsetHeight / 2;
+          const dx = px - cx;
+          const dy = py - cy;
+          const k = Math.max(0, 1 - Math.hypot(dx, dy) / RADIUS);
+          const e = k * k * (3 - 2 * k);
+          gx = Math.max(-18, Math.min(18, dx * 0.12 * e));
+          gy = Math.max(-12, Math.min(12, dy * 0.12 * e));
+          gs = 1 + 0.045 * e;
+        }
+        const c = cur[i];
+        c.x += (gx - c.x) * km;
+        c.y += (gy - c.y) * km;
+        c.s += (gs - c.s) * km;
+        f.style.transform = `translate3d(${c.x}px,${c.y}px,0) scale(${c.s})`;
+        if (Math.abs(gx - c.x) > 0.05 || Math.abs(gy - c.y) > 0.05 || Math.abs(gs - c.s) > 0.001) busy = true;
+      });
+      raf = busy || inside ? requestAnimationFrame(frame) : 0;
+    };
+    const kick = () => {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const layout = () => {
+      dist = Math.max(0, track.offsetWidth - pin.clientWidth);
+      tx = Math.max(-dist, Math.min(0, tx));
+      x = Math.max(-dist, Math.min(0, x));
+      kick();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const r = pin.getBoundingClientRect();
+      px = e.clientX - r.left;
+      py = e.clientY - r.top;
+      inside = true;
+      // 10% tepi kiri/kanan = ujung galeri, jadi gambar pertama/terakhir mudah dijangkau
+      const u = Math.min(1, Math.max(0, (px / r.width - 0.1) / 0.8));
+      tx = -u * dist;
+      kick();
+    };
+    const onLeave = () => {
+      inside = false;
+      kick();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      tx = Math.max(-dist, Math.min(0, tx + (e.key === "ArrowRight" ? -180 : 180)));
+      kick();
+    };
+
+    layout();
+    pin.addEventListener("pointermove", onMove);
+    pin.addEventListener("pointerleave", onLeave);
+    pin.addEventListener("keydown", onKey);
+    const ro = new ResizeObserver(layout);
+    ro.observe(pin);
+    ro.observe(track);
+    return () => {
+      cancelAnimationFrame(raf);
+      pin.removeEventListener("pointermove", onMove);
+      pin.removeEventListener("pointerleave", onLeave);
+      pin.removeEventListener("keydown", onKey);
+      ro.disconnect();
+      pin.classList.remove("is-mag");
+      figs.forEach((f) => (f.style.transform = ""));
+    };
+  }, [items]);
+
+  return (
+    <div className="pj-hg">
+      <div
+        ref={pinRef}
+        className="pj-hg-pin"
+        tabIndex={0}
+        role="group"
+        aria-label="Galeri proyek. Gerakkan kursor ke kiri atau kanan, atau gunakan tombol panah."
+      >
+        <div ref={trackRef} className="pj-hg-track">
+          {items.map((g) => (
+            <figure className="pj-hg-shot" key={g.src}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={g.src} alt={g.alt} draggable={false} decoding="async" />
+            </figure>
+          ))}
+        </div>
+        <span className="pj-hg-bar" aria-hidden="true">
+          <i ref={barRef} />
+        </span>
+      </div>
+    </div>
   );
 }
