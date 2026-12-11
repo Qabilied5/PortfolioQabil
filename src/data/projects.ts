@@ -9,6 +9,12 @@ export interface NotionProject {
   /** Koleksi Notion (database "Sumber data baru" = 3D Interior). */
   collection?: string;
   liveUrl?: string;
+  /**
+   * Gambar untuk detail di arsip (taruh file di /public, mis. /public/images/archive/...).
+   * 1 gambar = lebar penuh, 2 = berdampingan, 3 = tiga kolom, 4+ = gambar pertama lebar penuh.
+   * `caption` opsional (teks kecil di bawah gambar).
+   */
+  images?: { src: string; alt?: string; caption?: string }[];
 }
 
 export const projects: NotionProject[] = [
@@ -19,6 +25,11 @@ export const projects: NotionProject[] = [
     roles: ["Programming", "UI/UX Designer"],
     tools: ["Figma", "Visual Studio Code"],
     liveUrl: "https://wismadamai.com",
+    images: [
+      { src: "/images/projects/IndotradingAI/dummy1.png", alt: "Tampilan platform Indotrading AI (2)" },
+      { src: "/images/projects/IndotradingAI/dummy1.png", alt: "Tampilan platform Indotrading AI (3)" },
+      { src: "/images/projects/IndotradingAI/dummy1.png", alt: "Tampilan platform Indotrading AI (4)" },
+    ],
   },
   { name: "C\u2019Groovy", languages: [], roles: ["Programming", "UI/UX Designer"], tools: [] },
   { name: "BoxBox+", languages: [], roles: [], tools: [] },

@@ -310,7 +310,6 @@ ul.pj-list{list-style:none;padding:0;margin-top:1rem;border-top:1px solid var(--
 /* ===== PROJECT POPUP ===== */
 .tile[data-project]{cursor:pointer}
 .tile[data-project]:focus-visible{border-radius:28px}
-html[data-pj-open]{scrollbar-gutter:stable}
 .pj-back{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);opacity:0}
 .pj-panel{position:fixed;left:0;top:0;z-index:101;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:0 50px 140px -30px rgba(0,0,0,.6);outline:none;visibility:hidden}
 .pj-art{position:relative;flex:none;min-height:0;overflow:hidden;padding:20px;display:flex;flex-direction:column;gap:9px}
@@ -408,8 +407,30 @@ main{overflow-x:clip}
 @media (max-width:600px){.pj-link{width:100%;justify-content:space-between}}
 @media (prefers-reduced-motion:reduce){.pj-link,.pj-link::before,.pj-link-ico svg{transition:none}}
 
-/* pj-noscrollbar: sembunyikan semua scrollbar saat popup terbuka (scroll tetap berfungsi) */
-.pj-panel,.pj-panel *{scrollbar-width:none;-ms-overflow-style:none}
-.pj-panel::-webkit-scrollbar,.pj-panel *::-webkit-scrollbar{display:none;width:0;height:0}
-html[data-pj-open],html[data-pj-open] body{scrollbar-width:none;-ms-overflow-style:none;scrollbar-gutter:auto}
-html[data-pj-open]::-webkit-scrollbar,html[data-pj-open] body::-webkit-scrollbar{display:none;width:0;height:0}
+/* noscrollbar: sembunyikan SEMUA scrollbar (halaman utama, popup, wrapper) - scroll tetap berfungsi */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+
+/* pdx: detail proyek di baris arsip. Tinggi, visibility & fade diatur inline dari TSX. */
+.pj-in{cursor:pointer;grid-template-columns:2.6rem minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1.2fr)}
+.pj-t-btn{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.pj[data-open] .pj-in::before{transform:scaleX(1)}
+.pj[data-open] .pj-t{transform:translateX(8px)}
+.pdx-inner{display:grid;gap:26px;padding:6px 6px 32px calc(2.6rem + 18px)}
+.pdx-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.pdx-sec h4{font:600 1rem var(--font);letter-spacing:-.02em;color:var(--ink);margin-bottom:.35rem}
+.pdx-sec p{color:var(--mute);font-size:.94rem;margin:0}
+.pdx-facts{display:grid;gap:12px;margin:0;padding-top:22px;border-top:1px dashed var(--line)}
+.pdx-facts>div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:6px 14px;align-items:start}
+.pdx-facts dt{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding-top:6px}
+.pdx-facts dd{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.pdx-facts dd span{padding:5px 13px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:.82rem;color:var(--mute)}
+.pdx-link{justify-self:start}
+@media (max-width:900px){
+  .pj-in{grid-template-columns:2rem 1fr}
+  .pdx-inner{padding-left:calc(2rem + 18px)}
+  .pdx-cols{grid-template-columns:1fr;gap:20px}
+  .pdx-facts>div{grid-template-columns:1fr}
+  .pdx-facts dt{padding-top:0}
+}
+@media (max-width:600px){.pdx-inner{padding-left:6px}.pdx-link{justify-self:stretch}}
