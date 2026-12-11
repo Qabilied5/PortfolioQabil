@@ -25,6 +25,15 @@ const px = (v: string) => parseFloat(v) || 0;
 const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+/** Hostname shown under a link label, e.g. "qrents.vercel.app". */
+function linkHost(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 /** Detail for a project, matched by name (case and symbols ignored). Falls back to the dummy detail. */
 function findDetail(name: string): ProjectDetail {
   const key = Object.keys(projectDetails).find((k) => norm(k) === norm(name));
@@ -33,6 +42,9 @@ function findDetail(name: string): ProjectDetail {
 
 function lockPage() {
   window.__lenis?.stop();
+  /* scrollbar halaman disembunyikan; ganti lebarnya dengan padding supaya layout tidak bergeser */
+  const sw = window.innerWidth - document.documentElement.clientWidth;
+  if (sw > 0) document.documentElement.style.paddingRight = `${sw}px`;
   document.documentElement.dataset.pjOpen = "1";
   if (!window.__lenis) document.documentElement.style.overflow = "hidden";
 }
@@ -40,6 +52,7 @@ function lockPage() {
 function unlockPage() {
   window.__lenis?.start();
   delete document.documentElement.dataset.pjOpen;
+  document.documentElement.style.paddingRight = "";
   document.documentElement.style.overflow = "";
 }
 
@@ -281,7 +294,13 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
         if (e.key === "Escape") requestClose();
         else if (e.key === "Tab") {
           e.preventDefault();
-          closeRef.current?.focus({ preventScroll: true });
+          const items = [
+            closeRef.current,
+            ...Array.from(document.querySelectorAll<HTMLElement>(".pj-panel .pj-link")),
+          ].filter(Boolean) as HTMLElement[];
+          const idx = items.indexOf(document.activeElement as HTMLElement);
+          const next = e.shiftKey ? idx - 1 : idx + 1;
+          items[(next + items.length) % items.length]?.focus({ preventScroll: true });
         }
         return;
       }
@@ -362,7 +381,7 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
           <p className="m">{project.meta}</p>
 
           <div ref={moreRef} className="pj-more">
-            {(detail.subtitle || (detail.roles && detail.roles.length > 0)) && (
+            {(detail.subtitle || (detail.roles && detail.roles.length > 0) || (detail.links && detail.links.length > 0)) && (
               <div className="pj-head">
                 {detail.subtitle && <p className="pj-sub">{detail.subtitle}</p>}
                 {detail.roles && detail.roles.length > 0 && (
@@ -370,6 +389,25 @@ export default function ProjectPopup({ projects }: { projects: PopupProject[] })
                     {detail.roles.map((r) => (
                       <li className="pj-chip" key={r}>
                         {r}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {detail.links && detail.links.length > 0 && (
+                  <ul className="pj-links">
+                    {detail.links.map((l) => (
+                      <li key={l.url}>
+                        <a className="pj-link" href={l.url} target="_blank" rel="noopener noreferrer">
+                          <span className="pj-link-txt">
+                            <b>{l.label}</b>
+                            <small>{linkHost(l.url)}</small>
+                          </span>
+                          <span className="pj-link-ico" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M7 17 17 7M8 7h9v9" />
+                            </svg>
+                          </span>
+                        </a>
                       </li>
                     ))}
                   </ul>

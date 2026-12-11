@@ -14,6 +14,8 @@ export type ProjectDetail = {
   gallery?: { src: string; alt: string }[];
   stack?: { group: string; items: string[] }[];
   steps?: { title: string; text: string }[];
+  /** Clickable links shown in the popup header (opens in a new tab), e.g. live demo or repo. */
+  links?: { label: string; url: string }[];
 };
 
 /** DUMMY content, used for every project that has no entry in `projectDetails`. */
@@ -41,6 +43,7 @@ export const projectDetails: Record<string, ProjectDetail> = {
     imageAlt: "Tampilan platform Indotrading AI",
     imagePosition: "center top",
     subtitle: "AI Customer Engagement & CRM Platform",
+    links: [{ label: "Github Repo", url: "https://github.com/Qabilied5/IDTAI-Clone-2" }],
     roles: ["UI/UX Design", "Full-Stack Development", "AI Integration"],
     sections: [
       {
@@ -193,6 +196,7 @@ export const projectDetails: Record<string, ProjectDetail> = {
     imageAlt: "Tampilan dashboard Qrents",
     imagePosition: "center top",
     subtitle: "Property & Rental Management System",
+    links: [{ label: "Kunjungi Qrents", url: "https://qrents.vercel.app/" }],
     roles: [
       "UI/UX Design",
       "Full-Stack Development",
