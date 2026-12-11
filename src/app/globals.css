@@ -386,3 +386,6 @@ html[data-pj-open]{scrollbar-gutter:stable}
 .pj-hg-shot{scroll-snap-align:center;will-change:transform}
 .pj-hg-bar{margin-top:22px}
 .pj-hg-pin:not(.is-mag) .pj-hg-bar{display:none}
+/* mobile-overflow: elemen reveal yang digeser keluar layar tidak boleh melebarkan halaman */
+main{overflow-x:clip}
+@media (max-width:900px){.rv[data-fx=slide]{--x:0px!important}}
