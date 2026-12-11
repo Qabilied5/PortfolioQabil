@@ -20,7 +20,7 @@ export const marquee = [
 export const faq = [
   {
     q: "Are you open to freelance projects or collaborations?",
-    a: "I'm open to new projects and collaborations, particularly those involving digital design and development. Feel free to reach out via email to discuss your ideas.",
+    a: "I'm open to new projects and collaborations, particularly those involving UI/UX design and software development. Feel free to reach out via email to discuss your ideas.",
   },
   {
     q: "Can you handle both design and website development?",
@@ -28,7 +28,7 @@ export const faq = [
   },
   {
     q: "What kind of projects have you worked on?",
-    a: "My work spans websites, desktop applications, UI/UX projects, and 3D visualizations. You can explore some of them in the projects section.",
+    a: "My work spans websites, desktop applications, and UI/UX design projects. You can explore some of them in the projects section.",
   },
   {
     q: "What is your approach to working on a project?",
