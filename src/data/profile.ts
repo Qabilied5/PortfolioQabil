@@ -6,6 +6,9 @@ export const profile = {
   github: "https://github.com/Qabilied5",
   linkedin: "https://linkedin.com/in/QabilSandi",
   photo: "/images/profile/foto_formal_dasi_472x709_150dpi.jpg",
-  cv: "/cv/CV_Qabil_Putra_Sandi.pdf",
-  cvFile: "CV_Qabil_Putra_Sandi.pdf",
+  cv: "",
+  cvFile: "",
 };
+
+// /cv/CV_Qabil_Putra_Sandi.pdf
+// CV_Qabil_Putra_Sandi.pdf
