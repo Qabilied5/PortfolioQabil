@@ -57,7 +57,7 @@ export const featured: { name: string; text: string; meta: string }[] = [
   },
   {
     name: "Workflow Automation System",
-    text: "Proyek dengan peran programming dan perancangan UI/UX.",
+    text: "Automasi Pekerjaan Repetitive",
     meta: "Programming \u00b7 UI/UX Designer",
   },
   {

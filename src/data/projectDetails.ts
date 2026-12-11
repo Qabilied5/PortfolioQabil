@@ -37,7 +37,7 @@ export const dummyDetail: ProjectDetail = {
 /** Per-project details. The key must match the project name in `featured` (case and symbols are ignored). */
 export const projectDetails: Record<string, ProjectDetail> = {
   "Indotrading AI": {
-    image: "/images/projects/IndotradingAI/idtai0.png",
+    image: "/images/projects/IndotradingAI/COVER.png",
     imageAlt: "Tampilan platform Indotrading AI",
     imagePosition: "center top",
     subtitle: "AI Customer Engagement & CRM Platform",
@@ -101,6 +101,9 @@ export const projectDetails: Record<string, ProjectDetail> = {
   },
 
   "Workflow Automation System": {
+    image: "/images/projects/WorkflowAutomation/COVER.png",
+    imageAlt: "Cover Workflow Automation System",
+    imagePosition: "center top",
     subtitle: "Browser Automation & Workflow Management",
     roles: [
       "Python Development",
