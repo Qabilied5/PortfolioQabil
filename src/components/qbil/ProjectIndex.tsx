@@ -196,7 +196,7 @@ export default function ProjectIndex({ projects }: { projects: NotionProject[] }
                         }}
                       />
                       <div className="pdx-cols">
-                        {dummyDetail.sections.map((sec, k) => (
+                        {(p.sections ?? dummyDetail.sections).map((sec, k) => (
                           <div className="pdx-sec" key={sec.title} style={reveal(open, k)}>
                             <h4>
                               <i>{String(k + 1).padStart(2, "0")}</i>
