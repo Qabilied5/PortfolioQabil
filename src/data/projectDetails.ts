@@ -63,9 +63,10 @@ export const projectDetails: Record<string, ProjectDetail> = {
     ],
     galleryTitle: "Tampilan platform",
     gallery: [
-      { src: "/images/projects/IndotradingAI/idtai2.png", alt: "Tampilan platform Indotrading AI (2)" },
-      { src: "/images/projects/IndotradingAI/idtai3.png", alt: "Tampilan platform Indotrading AI (3)" },
-      { src: "/images/projects/IndotradingAI/idtai4.png", alt: "Tampilan platform Indotrading AI (4)" },
+      { src: "/images/projects/IndotradingAI/idtai0.png", alt: "Tampilan platform Indotrading AI (1)" },
+      { src: "/images/projects/IndotradingAI/idtai1.png", alt: "Tampilan platform Indotrading AI (2)" },
+      { src: "/images/projects/IndotradingAI/idtai2.png", alt: "Tampilan platform Indotrading AI (3)" },
+      { src: "/images/projects/IndotradingAI/idtai3.png", alt: "Tampilan platform Indotrading AI (4)" },
     ],
     stack: [
       { group: "Frontend", items: ["Next.js", "React", "TypeScript"] },
