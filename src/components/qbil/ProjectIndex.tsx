@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { NotionProject } from "@/data/projects";
 import { dummyDetail } from "@/data/projectDetails";
@@ -70,6 +70,55 @@ const DETAIL_CSS = `
 }
 `;
 
+type LenisLike = { scrollTo: (y: number, opts?: Record<string, unknown>) => void };
+
+/**
+ * Setelah baris dibuka, geser halaman pelan-pelan supaya baris itu berada sedikit di bawah tepi atas.
+ * Gerakan berbasis waktu (ease-in-out), dan tujuan dihitung ulang tiap frame karena baris di atasnya
+ * mungkin sedang menutup (tinggi halaman berubah selama animasi). Berhenti kalau pengguna mulai scroll.
+ * Mengembalikan fungsi untuk membatalkan.
+ */
+const FOLLOW_DELAY = 140; // ms: biarkan baris mulai melebar dulu
+const FOLLOW_MIN = 900; // ms: durasi minimum
+const FOLLOW_MAX = 1700; // ms: durasi maksimum untuk jarak jauh
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function followRow(el: HTMLElement): () => void {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lenis = (window as unknown as { __lenis?: LenisLike }).__lenis;
+  const hdr = document.querySelector<HTMLElement>("header");
+  const pinned = hdr && ["fixed", "sticky"].includes(getComputedStyle(hdr).position);
+  const offset = (pinned && hdr ? hdr.getBoundingClientRect().height : 0) + 28;
+
+  const y0 = window.scrollY;
+  const dist = Math.abs(el.getBoundingClientRect().top - offset);
+  const duration = reduce ? 0 : Math.min(FOLLOW_MAX, FOLLOW_MIN + dist * 0.35);
+  const t0 = performance.now() + (reduce ? 0 : FOLLOW_DELAY);
+
+  let raf = 0;
+  const cancel = () => {
+    cancelAnimationFrame(raf);
+    for (const ev of ["wheel", "touchstart", "keydown"]) window.removeEventListener(ev, cancel);
+  };
+  for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, cancel, { passive: true });
+
+  const tick = (now: number) => {
+    /* posisi tujuan absolut, dihitung ulang karena layout masih bergerak */
+    const target = el.getBoundingClientRect().top + window.scrollY - offset;
+    const t = duration ? Math.min(1, Math.max(0, (now - t0) / duration)) : 1;
+    const y = Math.max(0, y0 + (target - y0) * easeInOut(t));
+    if (Math.abs(y - window.scrollY) >= 0.5) {
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      /* "instant" wajib: html punya scroll-behavior:smooth, dan itu membuat tiap frame jadi animasi baru */
+      else window.scrollTo({ top: y, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+    if (t < 1) raf = requestAnimationFrame(tick);
+    else cancel();
+  };
+  raf = requestAnimationFrame(tick);
+  return cancel;
+}
+
 /** DUMMY: semua proyek di arsip memakai teks yang sama sampai detail aslinya diisi. */
 const toParas = (t: string | string[]) => (Array.isArray(t) ? t : [t]);
 
@@ -88,6 +137,8 @@ export default function ProjectIndex({ projects }: { projects: NotionProject[] }
   const [role, setRole] = useState("Semua");
   /* Maksimal satu baris terbuka: membuka baris lain otomatis menutup yang lama. */
   const [openName, setOpenName] = useState<string | null>(null);
+  const stopFollow = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopFollow.current?.(), []);
 
   const pickRole = (r: string) => {
     setRole(r);
@@ -130,7 +181,12 @@ export default function ProjectIndex({ projects }: { projects: NotionProject[] }
                   className="pj-in"
                   onClick={(e) => {
                     if ((e.target as HTMLElement).closest("a")) return;
+                    stopFollow.current?.();
                     setOpenName(open ? null : p.name);
+                    if (!open) {
+                      const art = (e.currentTarget as HTMLElement).closest("article");
+                      if (art) stopFollow.current = followRow(art as HTMLElement);
+                    }
                   }}
                 >
                   <span className="pj-n">{String(i + 1).padStart(2, "0")}</span>
@@ -212,7 +268,7 @@ export default function ProjectIndex({ projects }: { projects: NotionProject[] }
                         <div className="pdx-gal" data-n={Math.min(p.images.length, 4)} style={reveal(open, 3)}>
                           {p.images.map((img, k) => (
                             <figure
-                              key={img.src}
+                              key={`${img.src}-${k}`}
                               className={p.images!.length === 1 || (p.images!.length >= 4 && k === 0) ? "pdx-fig lead" : "pdx-fig"}
                             >
                               <div className="pdx-ph">
