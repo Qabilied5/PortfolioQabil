@@ -13,12 +13,14 @@ import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import ProjectIndex from "./ProjectIndex";
+import PublicationBook from "./PublicationBook";
 import { delay } from "@/lib/utils";
 import { certifications, journey } from "@/data/site";
 import { faq, marquee } from "@/data/content";
 import { hardSkillCount, softSkills } from "@/data/skills";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { publications, type Publication, type PublicationAuthor } from "@/data/publications";
 
 /* ------------------------------------------------------------------ */
 /* Section yang BELUM punya file sendiri di components/sections/.      */
@@ -130,6 +132,105 @@ function Certificates() {
   );
 }
 
+const PUBLICATIONS_CSS = `
+.pubs-list{margin-top:clamp(2rem,5vw,3.5rem)}
+.pub{display:grid;grid-template-columns:minmax(0,.28fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);padding:clamp(30px,4.5vw,54px) 0;border-top:1px solid var(--line)}
+.pub:last-child{border-bottom:1px solid var(--line)}
+.pub-side{align-self:start;position:sticky;top:120px}
+.pub-yr{display:block;font:700 clamp(2.8rem,5.5vw,4.4rem)/1 var(--font);letter-spacing:-.05em}
+.pub-venue{display:block;margin-top:.9rem;font-size:.92rem;line-height:1.45;color:var(--mute)}
+.pub-venue b{display:block;color:var(--ink);font-weight:600}
+.pub-main{min-width:0}
+.pub-t{font-size:clamp(1.5rem,2.8vw,2.3rem);line-height:1.14;letter-spacing:-.03em;margin:0 0 1rem;max-width:26ch}
+.pub-t a{color:inherit;text-decoration:none;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 2px no-repeat;padding-bottom:3px;transition:background-size .6s cubic-bezier(.2,.8,.2,1),color .3s}
+.pub-t a:hover,.pub-t a:focus-visible{background-size:100% 2px;color:var(--acc)}
+.pub-au{margin:0 0 1.4rem;color:var(--mute);font-size:.98rem}
+.pub-au b{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--acc) 55%,transparent)}
+.pub-sum{margin:0;max-width:62ch;font-size:1.08rem;line-height:1.65;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.pub-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin:2rem 0 0;padding-top:1.6rem;border-top:1px dashed var(--line)}
+.pub-stats dt{display:inline-block;font:700 clamp(1.9rem,3.6vw,2.8rem)/1 var(--font);letter-spacing:-.04em}
+.pub-stats dd{margin:.55rem 0 0;font-size:.88rem;line-height:1.4;color:var(--mute)}
+.pub-kw{margin:1.8rem 0 0;font-size:.85rem;line-height:1.7;color:var(--mute)}
+.pub-kw span+span::before{content:"\\00b7";margin:0 .6em;color:var(--acc)}
+.pub-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:1.8rem}
+.pub-lic{margin:1rem 0 0;font-size:.78rem;color:var(--mute)}
+@media (max-width:900px){
+  .pub{grid-template-columns:minmax(0,1fr);gap:18px}
+  .pub-side{position:static;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .pub-venue{margin-top:0}
+  .pub-side .pub-book{flex-basis:100%;margin-top:.4rem}
+  .pub-t{max-width:none}
+}
+@media (max-width:560px){.pub-stats{grid-template-columns:1fr;gap:20px}}
+`;
+
+function Publications() {
+  return (
+    <Section id="publikasi" className="pubs">
+      <style dangerouslySetInnerHTML={{ __html: PUBLICATIONS_CSS }} />
+      <SectionHeading
+        label="Publikasi"
+        title="Publikasi saya."
+        lead="Karya ilmiah yang sudah terbit. Buka PDF-nya untuk membaca artikel lengkap."
+      />
+      <div className="pubs-list">
+        {publications.map((p: Publication, i: number) => (
+          <article className="pub rv" style={delay(i * 120)} key={p.pageUrl}>
+            <div className="pub-side">
+              <span className="pub-yr grad">{p.year}</span>
+              <span className="pub-venue">
+                <b>{p.venue}</b>
+                {p.issue}
+              </span>
+              <PublicationBook pub={p} />
+            </div>
+            <div className="pub-main">
+              <h3 className="pub-t">
+                <a href={p.pageUrl} target="_blank" rel="noopener noreferrer">
+                  {p.title}
+                </a>
+              </h3>
+              <p className="pub-au">
+                {p.authors.map((a: PublicationAuthor, k: number) => (
+                  <Fragment key={a.name}>
+                    {k > 0 ? ", " : null}
+                    {a.me ? <b>{a.name}</b> : a.name}
+                  </Fragment>
+                ))}
+              </p>
+              <p className="pub-sum">{p.summary}</p>
+              {p.highlights && p.highlights.length > 0 ? (
+                <dl className="pub-stats">
+                  {p.highlights.map((h: { value: string; label: string }) => (
+                    <div key={h.label}>
+                      <dt className="grad">{h.value}</dt>
+                      <dd>{h.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              <p className="pub-kw" aria-label="Kata kunci">
+                {p.keywords.map((k: string) => (
+                  <span key={k}>{k}</span>
+                ))}
+              </p>
+              <div className="pub-act">
+                <Button reveal href={p.pdfUrl} external>
+                  Baca artikel (PDF)
+                </Button>
+                <Button reveal variant="ghost" href={p.pageUrl} external>
+                  Halaman jurnal
+                </Button>
+              </div>
+              {p.license ? <p className="pub-lic">Lisensi {p.license}</p> : null}
+            </div>
+          </article>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function CvSection() {
   return (
     <Section band id="cv">
@@ -215,6 +316,7 @@ export default function QbilPage() {
         <Services />
         <Journey />
         <Certificates />
+        <Publications />
         <CvSection />
         <Faq />
         <Contact />
