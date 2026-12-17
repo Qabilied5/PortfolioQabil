@@ -14,6 +14,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import ProjectIndex from "./ProjectIndex";
 import PublicationBook from "./PublicationBook";
+import PublicationMotion from "./PublicationMotion";
 import { delay } from "@/lib/utils";
 import { certifications, journey } from "@/data/site";
 import { faq, marquee } from "@/data/content";
@@ -191,9 +192,10 @@ function Publications() {
         title="Publikasi saya."
         lead="Karya ilmiah yang sudah terbit. Buka PDF-nya untuk membaca artikel lengkap."
       />
+      <PublicationMotion>
       <div className="pubs-list">
-        {publications.map((p: Publication, i: number) => (
-          <article className="pub rv" style={delay(i * 120)} key={p.pageUrl}>
+        {publications.map((p: Publication) => (
+          <article className="pub" key={p.pageUrl}>
             <div className="pub-side">
               <span className="pub-yr grad">{p.year}</span>
               <span className="pub-venue">
@@ -245,6 +247,7 @@ function Publications() {
           </article>
         ))}
       </div>
+      </PublicationMotion>
     </Section>
   );
 }
