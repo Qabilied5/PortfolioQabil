@@ -161,7 +161,25 @@ const PUBLICATIONS_CSS = `
   .pub-side .pub-book{flex-basis:100%;margin-top:.4rem}
   .pub-t{max-width:none}
 }
-@media (max-width:560px){.pub-stats{grid-template-columns:1fr;gap:20px}}
+@media (max-width:640px){
+  .pub{gap:24px;padding:32px 0}
+  .pub-side{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}
+  .pub-yr{font-size:2.6rem}
+  .pub-venue{font-size:.82rem;padding-left:16px;border-left:1px solid var(--line)}
+  .pub-side .pub-book{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;margin-top:24px;padding:28px 0 20px;border-radius:20px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+  .pub-side .bk{--bw:min(46vw,190px)}
+  .pub-t{font-size:1.45rem;line-height:1.22;text-wrap:balance}
+  .pub-au{font-size:.9rem;line-height:1.6}
+  .pub-sum{font-size:1rem}
+  .pub-stats{grid-template-columns:1fr;gap:0;margin-top:1.5rem;padding-top:0}
+  .pub-stats>div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);align-items:center;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
+  .pub-stats dt{justify-self:start;font-size:1.8rem}
+  .pub-stats dd{margin:0}
+  .pub-kw{margin-top:1.3rem;font-size:.8rem}
+  .pub-act{flex-direction:column;align-items:stretch;gap:10px;margin-top:1.5rem}
+  .pub-act>*{justify-content:center;text-align:center}
+  .pub-lic{text-align:center}
+}
 `;
 
 function Publications() {

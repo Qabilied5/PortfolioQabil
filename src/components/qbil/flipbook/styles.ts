@@ -113,6 +113,10 @@ export const FLIPBOOK_CSS = `
 @media (max-width:560px){
   .fb-title span{display:none}
   .fb-label{min-width:92px}
+  .fb-zoom{display:none}
+  .fb-top{gap:8px;padding-left:12px;padding-right:12px}
+  .fb-btn{min-width:36px}
+  .fb-sep{margin:0 2px}
 }
 @media (prefers-reduced-motion:reduce){
   .fb-in.is-loading::before,.fb-dots i{animation:none}
